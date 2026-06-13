@@ -1,24 +1,38 @@
-from deta import Deta
+from supabase import create_client, Client
 from os import getenv
+from dotenv import load_dotenv
 
-deta = Deta(getenv("DETA_PROJECT_KEY")) 
+load_dotenv()
 
+# Initialize Supabase client
+url = getenv("SUPABASE_URL")
+key = getenv("SUPABASE_KEY")
+
+if not url or not key:
+    raise ValueError("SUPABASE_URL and SUPABASE_KEY environment variables are required!")
+
+supabase: Client = create_client(url, key)
+
+def get_supabase():
+    """Get Supabase client instance"""
+    return supabase
 
 def client_db():
-    return deta.Base("client")
-
+    """Access client table"""
+    return supabase.table("client")
 
 def notification_db():
-    return deta.Base("notification")
-
+    """Access notification table"""
+    return supabase.table("notification")
 
 def command_db():
-    return deta.Base("command")
-
+    """Access command table"""
+    return supabase.table("command")
 
 def auth_db():
-    return deta.Base("auth")
+    """Access auth table"""
+    return supabase.table("auth")
 
-
-async def tear_drive():
-    return deta.Drive("teardroid")
+def storage():
+    """Access storage bucket"""
+    return supabase.storage.from_("zeefer-droid")
